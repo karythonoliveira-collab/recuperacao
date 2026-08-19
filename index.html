@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliação de Recuperação — Lógica de Programação em Python</title>
+<style>
+  :root{
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1e222b;
+    --border: #2a2f3a;
+    --text: #e8eaed;
+    --muted: #9aa3b2;
+    --accent: #4f8cff;
+    --accent-2: #7c5cff;
+    --ok: #33d17a;
+    --bad: #ff5c5c;
+    --warn: #ffb703;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body{
+    margin:0;
+    font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #1b2030 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 16px 80px;
+  }
+  .wrap{ max-width: 880px; margin: 0 auto; }
+  header.top{
+    text-align:center;
+    margin-bottom: 28px;
+  }
+  header.top h1{
+    font-size: 1.6rem;
+    margin: 0 0 6px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header.top p{ color: var(--muted); margin:4px 0; font-size: .92rem; }
+
+  .card{
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.35);
+  }
+
+  label.field-label{
+    display:block;
+    font-size: .85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    letter-spacing:.02em;
+    text-transform: uppercase;
+  }
+
+  select#studentSelect{
+    width:100%;
+    padding: 13px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #10131a;
+    color: var(--text);
+    font-size: 1rem;
+    outline:none;
+    appearance:none;
+  }
+  select#studentSelect:focus{ border-color: var(--accent); }
+
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:10px;
+    margin-top: 16px;
+  }
+  .pill{
+    background:#10131a;
+    border:1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+  .pill b{ color: var(--text); }
+
+  #examArea{ display:none; }
+  #examArea.visible{ display:block; }
+
+  .question{
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 18px 14px;
+    margin-bottom: 14px;
+    background: #12151c;
+  }
+  .question .qhead{
+    display:flex;
+    justify-content: space-between;
+    align-items:flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .question .qnum{
+    font-weight:700;
+    color: var(--accent);
+    font-size: .95rem;
+  }
+  .question .qpts{
+    font-size: .75rem;
+    color: var(--warn);
+    border:1px solid #3a3320;
+    background:#211c10;
+    padding:2px 9px;
+    border-radius: 999px;
+    white-space:nowrap;
+  }
+  .question .qtext{ font-size: .98rem; line-height:1.5; margin-bottom: 10px; }
+  .question pre{
+    background:#0b0d12;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding: 12px 14px;
+    overflow-x:auto;
+    font-size: .87rem;
+    margin: 8px 0 12px;
+    color: #cde3ff;
+  }
+  .options{ display:flex; flex-direction:column; gap:8px; }
+  .option{
+    display:flex; align-items:flex-start; gap:10px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding: 10px 12px;
+    cursor:pointer;
+    transition: border-color .15s, background .15s;
+    font-size: .92rem;
+  }
+  .option:hover{ border-color: var(--accent); background:#161a24; }
+  .option input{ margin-top:3px; accent-color: var(--accent); }
+  .option.selected{ border-color: var(--accent); background:#151b2c; }
+
+  .question.correct{ border-color: var(--ok); }
+  .question.incorrect{ border-color: var(--bad); }
+  .option.correct-answer{ border-color: var(--ok); background:#0f2118; }
+  .option.wrong-answer{ border-color: var(--bad); background:#231313; }
+
+  .justification{
+    display:none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background:#0b0d12;
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    font-size: .87rem;
+    color: var(--muted);
+  }
+  .justification.show{ display:block; }
+  .justification b{ color: var(--text); }
+
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius: 10px;
+    padding: 13px 22px;
+    font-size: .95rem;
+    font-weight:600;
+    transition: transform .1s, opacity .15s;
+  }
+  button:active{ transform: scale(.98); }
+  #submitBtn{
+    width:100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color:white;
+    margin-top: 6px;
+  }
+  #submitBtn:disabled{ opacity:.5; cursor:not-allowed; }
+
+  #resultCard{ display:none; }
+  #resultCard.visible{ display:block; }
+  .score-banner{
+    text-align:center;
+    padding: 26px 16px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+  }
+  .score-banner.pass{ background: linear-gradient(135deg, #0f3d2a, #113a2b); border:1px solid #1e5c3f; }
+  .score-banner.fail{ background: linear-gradient(135deg, #3d1414, #3a1717); border:1px solid #5c1e1e; }
+  .score-banner .num{ font-size: 2.6rem; font-weight:800; margin: 4px 0; }
+  .score-banner .label{ color: var(--muted); font-size: .9rem; }
+
+  .progress-bar{
+    width:100%;
+    height: 10px;
+    background:#0b0d12;
+    border-radius:999px;
+    overflow:hidden;
+    margin: 26px 0 4px;
+    border:1px solid var(--border);
+  }
+  .progress-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .3s;
+  }
+  .progress-label{ font-size:.78rem; color:var(--muted); text-align:right; }
+
+  footer{
+    text-align:center;
+    color: var(--muted);
+    font-size: .78rem;
+    margin-top: 30px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Avaliação de Recuperação — Lógica de Programação (Python)</h1>
+    <p>Disciplina: Desenvolvimento de Sistemas · Nível: Difícil · 30 questões · 100 pontos</p>
+  </header>
+
+  <div class="card">
+    <label class="field-label" for="studentSelect">Selecione seu nome para iniciar a prova</label>
+    <select id="studentSelect">
+      <option value="">— Selecione —</option>
+    </select>
+    <div class="meta-row" id="metaRow" style="display:none">
+      <span class="pill">Prova: <b id="metaVersion">—</b></span>
+      <span class="pill">Questões: <b>30</b></span>
+      <span class="pill">Valor total: <b>100 pontos</b></span>
+      <span class="pill">Cada aluno recebe uma combinação diferente de questões/ordem — evite consulta a colegas.</span>
+    </div>
+  </div>
+
+  <div id="examArea">
+    <div id="questionsContainer"></div>
+    <div class="card">
+      <div class="progress-label" id="progressLabel">0 de 30 respondidas</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <button id="submitBtn" disabled>Finalizar prova e ver gabarito</button>
+    </div>
+  </div>
+
+  <div id="resultCard" class="card">
+    <div class="score-banner" id="scoreBanner">
+      <div class="label">Pontuação final</div>
+      <div class="num" id="scoreNum">0 / 100</div>
+      <div class="label" id="scoreStatus">—</div>
+    </div>
+    <div id="gabaritoContainer"></div>
+  </div>
+
+  <footer>Prova gerada automaticamente · cada aluno possui um conjunto/ordem de questões distinto.</footer>
+</div>
+
+<script>
+/* ======================= BANCO DE QUESTÕES (40) ======================= */
+const BANK = [
+{
+  code:0,
+  text:"Qual o resultado de <code>print(2 ** 3 ** 2)</code>?",
+  code_block:null,
+  options:["64","512","1000000","36"],
+  correct:1,
+  just:"O operador <code>**</code> é associativo à direita, então a expressão é avaliada como <code>2 ** (3 ** 2)</code> = <code>2 ** 9</code> = <b>512</b>, e não <code>(2**3)**2</code>."
+},
+{
+  code:1,
+  text:"O que a lista abaixo retorna?",
+  code_block:"[x for x in range(5) if x % 2 == 0]",
+  options:["[0, 1, 2, 3, 4]","[1, 3]","[0, 2, 4]","[2, 4]"],
+  correct:2,
+  just:"A list comprehension filtra apenas os números pares de 0 a 4, resultando em <b>[0, 2, 4]</b>."
+},
+{
+  code:2,
+  text:"Qual a saída do código abaixo?",
+  code_block:"def f(a, b=[]):\n    b.append(a)\n    return b\n\nprint(f(1))\nprint(f(2))",
+  options:["[1] e [2]","[1] e [1, 2]","[1, 2] e [1, 2]","Erro de execução"],
+  correct:1,
+  just:"Argumentos padrão mutáveis (como listas) são criados <b>uma única vez</b> na definição da função e persistem entre chamadas. Por isso a segunda chamada acumula o valor anterior: <b>[1]</b> depois <b>[1, 2]</b>."
+},
+{
+  code:3,
+  text:"Qual o resultado de <code>print(a)</code> ao final?",
+  code_block:"a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)",
+  options:["[1, 2, 3]","[1, 2, 3, 4]","Erro","[4, 1, 2, 3]"],
+  correct:1,
+  just:"<code>b = a</code> não cria uma cópia, apenas uma nova referência para o mesmo objeto lista. Alterar <code>b</code> altera <code>a</code>: <b>[1, 2, 3, 4]</b>."
+},
+{
+  code:4,
+  text:"Qual o resultado de <code>print(0.1 + 0.2 == 0.3)</code>?",
+  code_block:null,
+  options:["True","False","Erro de sintaxe","None"],
+  correct:1,
+  just:"Devido à representação binária de ponto flutuante, <code>0.1 + 0.2</code> resulta em <code>0.30000000000000004</code>, diferente de <code>0.3</code>. Portanto o resultado é <b>False</b>."
+},
+{
+  code:5,
+  text:"Qual o valor de <code>print(-7 // 2)</code>?",
+  code_block:null,
+  options:["-3","-4","-3.5","4"],
+  correct:1,
+  just:"A divisão inteira em Python arredonda para <b>baixo (floor)</b>, e não trunca em direção a zero. <code>-7/2 = -3.5</code>, arredondado para baixo dá <b>-4</b>."
+},
+{
+  code:6,
+  text:"Qual o valor de <code>print(-7 % 2)</code>?",
+  code_block:null,
+  options:["-1","1","-3","3"],
+  correct:1,
+  just:"Em Python, o sinal do resultado do operador módulo acompanha o <b>divisor</b> (que é positivo aqui). Como <code>-7 // 2 = -4</code>, então <code>-7 % 2 = -7 - (2 * -4) = 1</code>."
+},
+{
+  code:7,
+  text:"Qual o resultado do código abaixo?",
+  code_block:"a = 100\nb = 100\nprint(a is b)",
+  options:["True","False","Erro","Depende do sistema operacional"],
+  correct:0,
+  just:"CPython faz cache (interning) de inteiros pequenos entre <b>-5 e 256</b>. Como 100 está nesse intervalo, ambas variáveis apontam para o mesmo objeto na memória, então <code>is</code> retorna <b>True</b>."
+},
+{
+  code:8,
+  text:"Qual o resultado da list comprehension aninhada abaixo?",
+  code_block:"print([x*y for x in range(3) for y in range(3)])",
+  options:["[0, 0, 0, 0, 1, 2, 0, 2, 4]","[[0,0,0],[0,1,2],[0,2,4]]","[0, 1, 2, 0, 1, 2, 0, 1, 2]","Erro de sintaxe"],
+  correct:0,
+  just:"O primeiro <code>for</code> é o laço externo. Para cada <code>x</code> em 0,1,2, percorre-se <code>y</code> em 0,1,2 multiplicando: resulta em uma única lista achatada: <b>[0,0,0, 0,1,2, 0,2,4]</b>."
+},
+{
+  code:9,
+  text:"Qual o resultado de <code>sum(gen())</code> considerando o gerador abaixo?",
+  code_block:"def gen():\n    yield 1\n    yield 2\n\nprint(sum(gen()))",
+  options:["1","2","3","Erro, sum não aceita geradores"],
+  correct:2,
+  just:"<code>sum()</code> aceita qualquer iterável, incluindo geradores. Ele consome os valores 1 e 2 produzidos por <code>yield</code>, totalizando <b>3</b>."
+},
+{
+  code:10,
+  text:"Qual a saída do código abaixo (closure em laço)?",
+  code_block:"funcs = [lambda: i for i in range(3)]\nprint([f() for f in funcs])",
+  options:["[0, 1, 2]","[2, 2, 2]","[0, 0, 0]","Erro de execução"],
+  correct:1,
+  just:"As lambdas capturam a variável <code>i</code> por <b>referência</b>, não pelo valor no momento da criação (late binding). Quando são executadas depois, <code>i</code> já vale 2 (último valor do laço), então todas retornam <b>2</b>."
+},
+{
+  code:11,
+  text:"Qual das definições de função abaixo é <b>inválida</b> e gera SyntaxError?",
+  code_block:null,
+  options:["def f(*args, a): pass","def f(a, *, b): pass","def f(a=1, b): pass","def f(a, b=2, *args, c=3, **kw): pass"],
+  correct:2,
+  just:"Em Python, parâmetros <b>sem valor padrão não podem vir depois</b> de parâmetros com valor padrão na mesma lista posicional. <code>def f(a=1, b):</code> gera SyntaxError. As demais formas são válidas (parâmetros keyword-only)."
+},
+{
+  code:12,
+  text:"Qual o resultado do código abaixo?",
+  code_block:"def f():\n    try:\n        return 1\n    finally:\n        return 2\n\nprint(f())",
+  options:["1","2","Erro de execução","None"],
+  correct:1,
+  just:"Um <code>return</code> dentro do bloco <code>finally</code> <b>sobrescreve</b> qualquer <code>return</code> anterior do <code>try</code>. O valor final retornado é <b>2</b>."
+},
+{
+  code:13,
+  text:"Qual o resultado de <code>sorted([3, 1, 2], key=lambda x: -x)</code>?",
+  code_block:null,
+  options:["[1, 2, 3]","[3, 2, 1]","[-3, -2, -1]","Erro de execução"],
+  correct:1,
+  just:"A função-chave inverte o critério de ordenação (usando o valor negativo), fazendo a ordenação ficar decrescente: <b>[3, 2, 1]</b>."
+},
+{
+  code:14,
+  text:"O que acontece ao executar <code>s = \"hello\"; s[0] = \"H\"</code>?",
+  code_block:null,
+  options:["s vira 'Hello'","Nada, s continua 'hello'","TypeError: strings são imutáveis","IndexError"],
+  correct:2,
+  just:"Strings em Python são <b>imutáveis</b>. Tentar atribuir a um índice específico gera <code>TypeError: 'str' object does not support item assignment</code>."
+},
+{
+  code:15,
+  text:"Qual a saída de <code>print(bool([]), bool([0]))</code>?",
+  code_block:null,
+  options:["False False","True True","False True","True False"],
+  correct:2,
+  just:"Uma lista <b>vazia</b> é falsy (<code>False</code>). Uma lista com qualquer elemento, mesmo <code>0</code>, é <b>não vazia</b> e portanto truthy (<code>True</code>). Resultado: <b>False True</b>."
+},
+{
+  code:16,
+  text:"Qual o resultado de <code>print(1 < 2 > 0)</code>?",
+  code_block:null,
+  options:["True","False","Erro de sintaxe","1"],
+  correct:0,
+  just:"Comparações encadeadas em Python equivalem a <code>(1 < 2) and (2 > 0)</code>. Ambas condições são verdadeiras, então o resultado é <b>True</b>."
+},
+{
+  code:17,
+  text:"Qual o resultado de <code>print(list(zip([1,2,3],[4,5])))</code>?",
+  code_block:null,
+  options:["[(1,4),(2,5),(3,None)]","[(1,4),(2,5)]","[1,4,2,5]","Erro de execução"],
+  correct:1,
+  just:"<code>zip()</code> para de gerar pares assim que o <b>menor</b> iterável se esgota. Como a segunda lista tem 2 elementos, o resultado é <b>[(1,4),(2,5)]</b>, ignorando o 3 sobrando."
+},
+{
+  code:18,
+  text:"Qual o resultado de <code>{x: x**2 for x in range(4)}</code>?",
+  code_block:null,
+  options:["{0:0, 1:1, 2:4, 3:9}","[0,1,4,9]","{0,1,4,9}","Erro de sintaxe"],
+  correct:0,
+  just:"É uma dict comprehension que mapeia cada <code>x</code> ao seu quadrado, gerando o dicionário <b>{0:0, 1:1, 2:4, 3:9}</b>."
+},
+{
+  code:19,
+  text:"Qual a saída do código com o operador walrus?",
+  code_block:"if (n := 10) > 5:\n    print(n)",
+  options:["Erro de sintaxe","10","True","Nada é impresso"],
+  correct:1,
+  just:"O operador <code>:=</code> (walrus) atribui 10 a <code>n</code> e retorna esse valor na mesma expressão. Como <code>10 > 5</code> é verdadeiro, o bloco imprime <b>10</b>."
+},
+{
+  code:20,
+  text:"Qual o resultado de <code>print(type(1) == type(True))</code>?",
+  code_block:null,
+  options:["True","False","Erro","None"],
+  correct:1,
+  just:"Embora <code>bool</code> seja subclasse de <code>int</code> (e <code>isinstance(True, int)</code> seja True), os <b>tipos exatos</b> são diferentes: <code>type(1) is int</code> e <code>type(True) is bool</code>. Logo o resultado é <b>False</b>."
+},
+{
+  code:21,
+  text:"Considerando a função recursiva abaixo, qual o valor de <code>fib(5)</code>?",
+  code_block:"def fib(n):\n    if n <= 1:\n        return n\n    return fib(n-1) + fib(n-2)\n\nprint(fib(5))",
+  options:["3","5","8","13"],
+  correct:1,
+  just:"A sequência de Fibonacci começa 0,1,1,2,3,5... <code>fib(5)</code> corresponde ao 6º termo (índice 5), cujo valor é <b>5</b>."
+},
+{
+  code:22,
+  text:"O que <code>print(map(str, [1,2,3]))</code> exibe no console?",
+  code_block:null,
+  options:["['1','2','3']","[1, 2, 3]","<map object at 0x...> (endereço de memória)","Erro de execução"],
+  correct:2,
+  just:"<code>map()</code> retorna um <b>objeto iterador preguiçoso (lazy)</b>, não uma lista. Para ver os valores é necessário convertê-lo, ex: <code>list(map(...))</code>."
+},
+{
+  code:23,
+  text:"Qual o resultado do código abaixo (cópia rasa)?",
+  code_block:"import copy\na = [[1,2],[3,4]]\nb = copy.copy(a)\nb[0][0] = 99\nprint(a[0][0])",
+  options:["1","99","Erro de execução","None"],
+  correct:1,
+  just:"<code>copy.copy()</code> faz uma cópia <b>rasa (shallow)</b>: a lista externa é nova, mas os elementos internos (as sublistas) continuam sendo os <b>mesmos objetos</b> compartilhados. Alterar <code>b[0][0]</code> também afeta <code>a</code>: <b>99</b>."
+},
+{
+  code:24,
+  text:"Qual a saída do código abaixo (atributos de classe)?",
+  code_block:"class A:\n    x = 1\nclass B(A):\n    pass\nB.x = 2\nprint(A.x, B.x)",
+  options:["2 2","1 1","1 2","2 1"],
+  correct:2,
+  just:"Atribuir <code>B.x = 2</code> cria um atributo <b>próprio de B</b>, sem afetar a classe pai <code>A</code>. Assim <code>A.x</code> continua <b>1</b> e <code>B.x</code> passa a ser <b>2</b>."
+},
+{
+  code:25,
+  text:"Qual o resultado de <code>D().who()</code> considerando a herança abaixo (MRO)?",
+  code_block:"class A:\n    def who(self): return \"A\"\nclass B(A):\n    def who(self): return \"B\"\nclass C(A):\n    def who(self): return \"C\"\nclass D(B, C):\n    pass\n\nprint(D().who())",
+  options:["A","B","C","Erro de execução"],
+  correct:1,
+  just:"Python usa o algoritmo C3 de resolução de ordem de métodos (MRO). Para <code>D(B, C)</code>, a ordem de busca é <code>D → B → C → A</code>. Como <code>B</code> define <code>who()</code>, o resultado é <b>\"B\"</b>."
+},
+{
+  code:26,
+  text:"Qual afirmação sobre <code>nonlocal</code> está correta?",
+  code_block:"def externa():\n    x = 10\n    def interna():\n        nonlocal x\n        x += 1\n        return x\n    print(interna())\n    print(x)\n\nexterna()",
+  options:["Imprime 11 e 10","Imprime 11 e 11","Gera UnboundLocalError","Imprime 10 e 10"],
+  correct:1,
+  just:"<code>nonlocal</code> permite que a função interna modifique a variável da função externa (não global). Após <code>x += 1</code>, o valor 11 é usado tanto na função interna quanto refletido na externa: <b>11 e 11</b>."
+},
+{
+  code:27,
+  text:"Qual o resultado de <code>print(id([]) == id([]))</code>?",
+  code_block:null,
+  options:["True, sempre","False, pois são objetos diferentes na memória","Erro de execução","Depende do valor da lista"],
+  correct:1,
+  just:"Cada <code>[]</code> cria uma nova lista em um endereço de memória diferente. Como o <code>id()</code> de cada objeto é distinto, a comparação resulta em <b>False</b>."
+},
+{
+  code:28,
+  text:"Qual o resultado de <code>print(all([]), any([]))</code>?",
+  code_block:null,
+  options:["False False","True False","True True","False True"],
+  correct:1,
+  just:"<code>all()</code> de um iterável vazio retorna <b>True</b> (vacuously true), enquanto <code>any()</code> de um iterável vazio retorna <b>False</b>, pois não há nenhum elemento verdadeiro."
+},
+{
+  code:29,
+  text:"Qual o resultado de <code>print([1,2,3,4,5][::-1])</code>?",
+  code_block:null,
+  options:["[1,2,3,4,5]","[5,4,3,2,1]","Erro de sintaxe","[]"],
+  correct:1,
+  just:"O slice <code>[::-1]</code> percorre a lista com passo -1, invertendo a ordem dos elementos: <b>[5,4,3,2,1]</b>."
+},
+{
+  code:30,
+  text:"Qual o resultado de <code>print(\"abc\"[1:100])</code>?",
+  code_block:null,
+  options:["IndexError","'bc'","'abc'","''"],
+  correct:1,
+  just:"Diferente do acesso direto por índice, o <b>slicing</b> em Python não gera erro quando os limites ultrapassam o tamanho da sequência; ele apenas ajusta ao final disponível: <b>'bc'</b>."
+},
+{
+  code:31,
+  text:"Qual a saída do decorator abaixo?",
+  code_block:"def deco(f):\n    def wrapper(*a, **k):\n        return f(*a, **k) * 2\n    return wrapper\n\n@deco\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))",
+  options:["5","10","25","Erro de execução"],
+  correct:1,
+  just:"O decorator substitui <code>add</code> por <code>wrapper</code>, que chama a função original e <b>multiplica o resultado por 2</b>. <code>add(2,3)</code> = 5, então o resultado final é <b>10</b>."
+},
+{
+  code:32,
+  text:"Qual o valor de <code>a, b, c</code> após o unpacking abaixo?",
+  code_block:"a, *b, c = [1, 2, 3, 4, 5]",
+  options:["a=1, b=[2,3,4], c=5","a=1, b=[2,3,4,5], c=None","a=[1,2], b=3, c=[4,5]","Erro de sintaxe"],
+  correct:0,
+  just:"O operador <code>*</code> no unpacking captura todos os elementos <b>restantes</b> em uma lista. <code>a</code> recebe o primeiro (1), <code>c</code> recebe o último (5), e <code>b</code> recebe o meio: <b>[2,3,4]</b>."
+},
+{
+  code:33,
+  text:"Qual o resultado de <code>print(2 == 2.0, 2 is 2.0)</code>?",
+  code_block:null,
+  options:["True True","False False","True False","False True"],
+  correct:2,
+  just:"<code>==</code> compara <b>valores</b>, e 2 (int) é numericamente igual a 2.0 (float): True. Mas <code>is</code> compara <b>identidade de objeto</b>, e int e float são tipos/objetos diferentes na memória: False. Resultado: <b>True False</b>."
+},
+{
+  code:34,
+  text:"Qual o resultado de <code>{x % 3 for x in range(10)}</code>?",
+  code_block:null,
+  options:["{0,1,2,3,4,5,6,7,8,9}","{0, 1, 2}","[0,1,2,0,1,2,0,1,2,0]","Erro de sintaxe"],
+  correct:1,
+  just:"É uma <b>set comprehension</b>. Os restos da divisão por 3 se repetem entre 0, 1 e 2, e como sets não permitem duplicatas, o resultado é <b>{0, 1, 2}</b>."
+},
+{
+  code:35,
+  text:"Qual cláusula captura corretamente tanto <code>ValueError</code> quanto <code>TypeError</code> em um único bloco except?",
+  code_block:null,
+  options:["except ValueError, TypeError:","except [ValueError, TypeError]:","except (ValueError, TypeError):","except ValueError and TypeError:"],
+  correct:2,
+  just:"Para capturar múltiplos tipos de exceção na mesma cláusula, é necessário agrupá-los em uma <b>tupla</b>: <code>except (ValueError, TypeError):</code>."
+},
+{
+  code:36,
+  text:"Qual o resultado de <code>print(sum(range(1, 101)))</code>?",
+  code_block:null,
+  options:["5000","5050","100","10100"],
+  correct:1,
+  just:"<code>range(1,101)</code> gera os números de 1 a 100. A soma dessa sequência (fórmula de Gauss: n(n+1)/2 = 100*101/2) é <b>5050</b>."
+},
+{
+  code:37,
+  text:"O que ocorre ao executar o código abaixo?",
+  code_block:"x = 5\ndef f():\n    x += 1\n    return x\n\nprint(f())",
+  options:["Imprime 6","Imprime 5","UnboundLocalError","Imprime None"],
+  correct:2,
+  just:"Como <code>x</code> recebe uma atribuição (<code>x += 1</code>) dentro da função, o Python o trata como <b>variável local</b> em toda a função. Isso faz com que a leitura de <code>x</code> antes da atribuição falhe com <b>UnboundLocalError</b>, pois a variável global não foi declarada com <code>global x</code>."
+},
+{
+  code:38,
+  text:"Qual o resultado de <code>print(next(iter([1,2,3])))</code>?",
+  code_block:null,
+  options:["[1,2,3]","1","Erro de execução","3"],
+  correct:1,
+  just:"<code>iter()</code> cria um iterador a partir da lista, e <code>next()</code> retorna o <b>primeiro elemento</b> disponível: <b>1</b>."
+},
+{
+  code:39,
+  text:"Qual o resultado de <code>print(2 + 3 * 4 ** 2 - 1)</code>?",
+  code_block:null,
+  options:["49","39","81","15"],
+  correct:0,
+  just:"Seguindo a precedência de operadores (potência > multiplicação > soma/subtração): <code>4**2=16</code>; <code>3*16=48</code>; <code>2+48=50</code>; <code>50-1=49</code>. Resultado: <b>49</b>."
+}
+];
+
+/* ======================= ALUNOS ======================= */
+const STUDENTS = [
+  "Gustavo Azevedo",
+  "Raziel Arthur",
+  "Victor Hugo",
+  "Vitor Infantine",
+  "João Pedro Quaresma",
+  "Vinicius Miguel"
+];
+
+/* ======================= PRNG determinístico (seed por nome) ======================= */
+function hashSeed(str){
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return function(){
+    h = Math.imul(h ^ (h >>> 16), 2246822519);
+    h = Math.imul(h ^ (h >>> 13), 3266489917);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(array, rng){
+  const a = array.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* Pontuação: 20 questões valendo 3 pts + 10 questões valendo 4 pts = 100 pts (30 questões) */
+function buildPointsPattern(){
+  const pts = [];
+  for (let i=0;i<20;i++) pts.push(3);
+  for (let i=0;i<10;i++) pts.push(4);
+  return pts;
+}
+
+function buildExamForStudent(name){
+  const rng = hashSeed("prova-python-2026::" + name);
+  const shuffledBank = seededShuffle(BANK.map(q=>q.code), rng);
+  const chosenCodes = shuffledBank.slice(0, 30);
+  const pointsShuffled = seededShuffle(buildPointsPattern(), rng);
+
+  return chosenCodes.map((code, idx) => {
+    const original = BANK.find(q => q.code === code);
+    // embaralha também as alternativas para essa versão, mantendo o índice correto atualizado
+    const optIdx = original.options.map((_, i) => i);
+    const shuffledOptIdx = seededShuffle(optIdx, hashSeed("opt::" + name + "::" + code));
+    const newOptions = shuffledOptIdx.map(i => original.options[i]);
+    const newCorrect = shuffledOptIdx.indexOf(original.correct);
+    return {
+      code: original.code,
+      text: original.text,
+      code_block: original.code_block,
+      options: newOptions,
+      correct: newCorrect,
+      just: original.just,
+      points: pointsShuffled[idx]
+    };
+  });
+}
+
+/* ======================= ESTADO / RENDER ======================= */
+let currentExam = [];
+let answers = {};
+
+const selectEl = document.getElementById('studentSelect');
+STUDENTS.forEach(name => {
+  const opt = document.createElement('option');
+  opt.value = name;
+  opt.textContent = name;
+  selectEl.appendChild(opt);
+});
+
+const examArea = document.getElementById('examArea');
+const questionsContainer = document.getElementById('questionsContainer');
+const metaRow = document.getElementById('metaRow');
+const metaVersion = document.getElementById('metaVersion');
+const submitBtn = document.getElementById('submitBtn');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const resultCard = document.getElementById('resultCard');
+
+selectEl.addEventListener('change', () => {
+  const name = selectEl.value;
+  resultCard.classList.remove('visible');
+  if (!name){
+    examArea.classList.remove('visible');
+    metaRow.style.display = 'none';
+    return;
+  }
+  currentExam = buildExamForStudent(name);
+  answers = {};
+  metaVersion.textContent = "Versão individual — " + name;
+  metaRow.style.display = 'flex';
+  renderExam();
+  examArea.classList.add('visible');
+  updateProgress();
+  window.scrollTo({top: examArea.offsetTop - 20, behavior:'smooth'});
+});
+
+function renderExam(){
+  questionsContainer.innerHTML = '';
+  currentExam.forEach((q, index) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.id = 'q_' + index;
+
+    let html = `
+      <div class="qhead">
+        <span class="qnum">Questão ${index + 1} de 30</span>
+        <span class="qpts">${q.points} pts</span>
+      </div>
+      <div class="qtext">${q.text}</div>
+    `;
+    if (q.code_block){
+      html += `<pre><code>${escapeHtml(q.code_block)}</code></pre>`;
+    }
+    html += `<div class="options">`;
+    q.options.forEach((opt, oi) => {
+      html += `
+        <label class="option" data-qindex="${index}" data-oindex="${oi}">
+          <input type="radio" name="q_${index}" value="${oi}">
+          <span>${opt}</span>
+        </label>
+      `;
+    });
+    html += `</div><div class="justification" id="just_${index}"></div>`;
+    qDiv.innerHTML = html;
+    questionsContainer.appendChild(qDiv);
+  });
+
+  document.querySelectorAll('.option').forEach(optEl => {
+    optEl.addEventListener('click', () => {
+      const qi = optEl.getAttribute('data-qindex');
+      const oi = parseInt(optEl.getAttribute('data-oindex'));
+      answers[qi] = oi;
+      document.querySelectorAll(`.option[data-qindex="${qi}"]`).forEach(e => e.classList.remove('selected'));
+      optEl.classList.add('selected');
+      optEl.querySelector('input').checked = true;
+      updateProgress();
+    });
+  });
+}
+
+function updateProgress(){
+  const answered = Object.keys(answers).length;
+  const pct = Math.round((answered / 30) * 100);
+  progressFill.style.width = pct + '%';
+  progressLabel.textContent = `${answered} de 30 respondidas`;
+  submitBtn.disabled = answered < 30;
+}
+
+function escapeHtml(str){
+  return str.replace(/[&<>"']/g, m => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[m]));
+}
+
+submitBtn.addEventListener('click', () => {
+  let score = 0;
+  const total = 100;
+
+  currentExam.forEach((q, index) => {
+    const userAnswer = answers[index];
+    const isCorrect = userAnswer === q.correct;
+    if (isCorrect) score += q.points;
+
+    const qDiv = document.getElementById('q_' + index);
+    qDiv.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+    document.querySelectorAll(`.option[data-qindex="${index}"]`).forEach(optEl => {
+      const oi = parseInt(optEl.getAttribute('data-oindex'));
+      optEl.querySelector('input').disabled = true;
+      if (oi === q.correct) optEl.classList.add('correct-answer');
+      else if (oi === userAnswer && oi !== q.correct) optEl.classList.add('wrong-answer');
+    });
+
+    const justEl = document.getElementById('just_' + index);
+    justEl.classList.add('show');
+    justEl.innerHTML = `<b>${isCorrect ? '✔ Resposta correta' : '✘ Resposta incorreta'}</b> — Alternativa correta: "${q.options[q.correct]}"<br><br>${q.just}`;
+  });
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Prova finalizada';
+
+  renderResultSummary(score, total);
+  resultCard.classList.add('visible');
+  window.scrollTo({top: resultCard.offsetTop - 20, behavior:'smooth'});
+});
+
+function renderResultSummary(score, total){
+  const banner = document.getElementById('scoreBanner');
+  const scoreNum = document.getElementById('scoreNum');
+  const scoreStatus = document.getElementById('scoreStatus');
+  const passed = score >= 60;
+
+  banner.className = 'score-banner ' + (passed ? 'pass' : 'fail');
+  scoreNum.textContent = `${score} / ${total}`;
+  scoreStatus.textContent = passed
+    ? `Aprovado — ${score} pontos (mínimo: 60)`
+    : `Não atingiu a nota mínima — ${score} pontos (mínimo: 60)`;
+
+  const gabaritoContainer = document.getElementById('gabaritoContainer');
+  let html = `<h3 style="margin-top:0;color:var(--text);">Gabarito completo com justificativas</h3>`;
+  currentExam.forEach((q, index) => {
+    const userAnswer = answers[index];
+    const isCorrect = userAnswer === q.correct;
+    html += `
+      <div style="border-bottom:1px solid var(--border);padding:12px 0;">
+        <div style="font-size:.88rem;color:${isCorrect ? 'var(--ok)' : 'var(--bad)'};font-weight:600;">
+          Questão ${index + 1} — ${isCorrect ? 'Correta' : 'Incorreta'} (${isCorrect ? q.points : 0}/${q.points} pts)
+        </div>
+        <div style="font-size:.85rem;color:var(--muted);margin-top:4px;">
+          Sua resposta: ${userAnswer !== undefined ? q.options[userAnswer] : '(não respondida)'} ·
+          Correta: <b style="color:var(--text)">${q.options[q.correct]}</b>
+        </div>
+      </div>
+    `;
+  });
+  gabaritoContainer.innerHTML = html;
+}
+</script>
+</body>
+</html>
